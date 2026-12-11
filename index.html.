@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUENQ 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b14;color:white;font-family:Arial,sans-serif}
+header{padding:25px 6%;background:#10182a;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{font-size:30px;font-weight:900;color:#38bdf8}
+input{padding:13px;border-radius:10px;border:0;background:#202b40;color:white}
+main{padding:30px 6%}
+.hero{padding:45px 25px;background:linear-gradient(120deg,#123d69,#32145c);border-radius:20px;margin-bottom:30px}
+.hero h1{font-size:38px;margin:0 0 10px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+button{border:0;border-radius:9px;padding:11px 16px;background:#168bd0;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#36b8ff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#151e30;border:1px solid #29364e;border-radius:15px;overflow:hidden}
+.cover{height:125px;display:grid;place-items:center;font-size:45px;background:linear-gradient(135deg,#174b75,#43236c)}
+.info{padding:16px}
+.info h3{margin:0 0 8px}
+.info p{color:#aab7ca;font-size:14px;min-height:35px}
+#game{display:none;margin-top:25px;padding:20px;background:#151e30;border-radius:15px;text-align:center}
+#game canvas{max-width:100%;background:#05080e;border-radius:10px}
+footer{text-align:center;padding:30px;color:#77849a}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">QUENQ 2.0</div>
+<input id="search" placeholder="Spiele suchen..." oninput="render()">
+</header>
+<main>
+<section class="hero">
+<h1>WELCOME TO QUENQ 2.0</h1>
+<p>Deine Welt voller Browser Games. Finden, starten und spielen.</p>
+<button onclick="document.getElementById('games').scrollIntoView()">Spiele entdecken</button>
+</section>
+<h2>Game Library</h2>
+<div class="filters">
+<button onclick="filter='All';render()">Alle</button>
+<button onclick="filter='Arcade';render()">Arcade</button>
+<button onclick="filter='Racing';render()">Racing</button>
+<button onclick="filter='Classic';render()">Classic</button>
+</div>
+<div class="grid" id="games"></div>
+<section id="game">
+<h2 id="gameTitle"></h2>
+<p id="gameInfo"></p>
+<div id="playArea"></div>
+<button onclick="closeGame()">Zurück zur Spielauswahl</button>
+</section>
+</main>
+<footer>QUENQ 2.0 · Play your world</footer>
+<script>
+const games=[
+{name:"Snake",cat:"Arcade",icon:"🐍",desc:"Sammle Punkte und werde länger.",play:true},
+{name:"Click Rush",cat:"Arcade",icon:"⚡",desc:"Klicke so schnell du kannst.",play:true},
+{name:"Reaction Test",cat:"Classic",icon:"🎯",desc:"Teste deine Reaktionszeit.",play:true},
+{name:"Memory",cat:"Classic",icon:"🧠",desc:"Finde die passenden Karten.",play:true},
+{name:"Drift Challenge",cat:"Racing",icon:"🏎️",desc:"Teste dein Drift-Timing.",play:true},
+{name:"GTA 1",cat:"Classic",icon:"🚗",desc:"Spieleseite folgt.",play:false},
+{name:"GTA 2",cat:"Classic",icon:"🚘",desc:"Spieleseite folgt.",play:false},
+{name:"GTA III",cat:"Classic",icon:"🌆",desc:"Spieleseite folgt.",play:false},
+{name:"GTA Vice City",cat:"Classic",icon:"🌴",desc:"Spieleseite folgt.",play:false},
+{name:"GTA San Andreas",cat:"Classic",icon:"🏙️",desc:"Spieleseite folgt.",play:false},
+{name:"GTA IV",cat:"Classic",icon:"🚕",desc:"Spieleseite folgt.",play:false}
+];
+let filter="All";
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+document.getElementById("games").innerHTML=games.filter(g=>(filter==="All"||g.cat===filter)&&g.name.toLowerCase().includes(q)).map(g=>`
+<div class="card"><div class="cover">${g.icon}</div><div class="info">
+<h3>${g.name}</h3><p>${g.desc}</p>
+<button onclick="openGame('${g.name}')">${g.play?"PLAY NOW":"COMING SOON"}</button>
+</div></div>`).join("");
+}
+function openGame(name){
+let g=games.find(x=>x.name===name);
+document.getElementById("game").style.display="block";
+document.getElementById("gameTitle").textContent=name;
+let area=document.getElementById("playArea");
+area.innerHTML="";
+if(!g.play){
+document.getElementById("gameInfo").textContent="Dieses Spiel ist noch nicht eingebunden. QUENQ 2.0 benötigt dafür eine erlaubte Spielversion.";
+}else if(name==="Click Rush"){
+document.getElementById("gameInfo").textContent="Klicke den Knopf so oft du kannst!";
+let n=0;area.innerHTML='<h2 id="score">0</h2><button id="clicker">KLICK!</button>';
+document.getElementById("clicker").onclick=()=>document.getElementById("score").textContent=++n;
+}else if(name==="Reaction Test"){
+document.getElementById("gameInfo").textContent="Warte bis der Knopf grün wird und klicke dann!";
+area.innerHTML='<button id="react">START</button><p id="result"></p>';
+let start;document.getElementById("react").onclick=()=>{let b=document.getElementById("react");if(b.dataset.ready){document.getElementById("result").textContent="Deine Zeit: "+(Date.now()-start)+" ms";b.dataset.ready="";b.textContent="NOCHMAL";b.style.background="#168bd0";}else{b.textContent="WARTEN...";b.style.background="#b45309";setTimeout(()=>{start=Date.now();b.dataset.ready="1";b.textContent="JETZT KLICKEN";b.style.background="#16a34a";},1500+Math.random()*2500);}};
+}else if(name==="Memory"){
+document.getElementById("gameInfo").textContent="Finde alle Kartenpaare!";
+let a=["🚗","🏎️","🌴","⭐","🚗","🏎️","🌴","⭐"].sort(()=>Math.random()-.5),first=null,lock=false;
+area.innerHTML='<div id="mem" style="display:grid;grid-template-columns:repeat(4,60px);gap:8px;justify-content:center"></div>';
+a.forEach((v,i)=>{let b=document.createElement("button");b.textContent="?";b.style.height="60px";b.onclick=()=>{if(lock||b.textContent!=="?")return;b.textContent=v;if(!first)first=b;else{lock=true;if(first.textContent===b.textContent){first=null;lock=false;}else setTimeout(()=>{first.textContent="?";b.textContent="?";first=null;lock=false;},700);}};document.getElementById("mem").appendChild(b);});
+}else if(name==="Drift Challenge"){
+document.getElementById("gameInfo").textContent="Drücke im richtigen Moment auf DRIFT!";
+let score=0;area.innerHTML='<h2 id="driftscore">0 Punkte</h2><button id="drift">DRIFT!</button>';
+document.getElementById("drift").onclick=()=>{score+=Math.floor(Math.random()*100)+10;document.getElementById("driftscore").textContent=score+" Punkte";};
+}else if(name==="Snake"){
+document.getElementById("gameInfo").textContent="Nutze die Pfeiltasten zum Steuern.";
+area.innerHTML='<canvas id="snake" width="300" height="300"></canvas><p>Pfeiltasten auf deiner Tastatur</p>';
+let c=document.getElementById("snake"),ctx=c.getContext("2d"),s=15,x=150,y=150,dx=s,dy=0,food={x:60,y:60},tail=[],len=3;
+document.onkeydown=e=>{if(e.key==="ArrowUp"&&dy===0){dx=0;dy=-s}if(e.key==="ArrowDown"&&dy===0){dx=0;dy=s}if(e.key==="ArrowLeft"&&dx===0){dx=-s;dy=0}if(e.key==="ArrowRight"&&dx===0){dx=s;dy=0}};
+let timer=setInterval(()=>{x+=dx;y+=dy;tail.push({x,y});while(tail.length>len)tail.shift();if(x<0||y<0||x>=300||y>=300||tail.slice(0,-1).some(p=>p.x===x&&p.y===y)){clearInterval(timer);document.getElementById("gameInfo").textContent="Game Over! Starte Snake erneut.";return;}if(x===food.x&&y===food.y){len++;food={x:Math.floor(Math.random()*20)*s,y:Math.floor(Math.random()*20)*s};}ctx.fillStyle="#05080e";ctx.fillRect(0,0,300,300);ctx.fillStyle="#38bdf8";tail.forEach(p=>ctx.fillRect(p.x,p.y,s-1,s-1));ctx.fillStyle="#ef4444";ctx.fillRect(food.x,food.y,s-1,s-1);},120);
+}
+document.getElementById("game").scrollIntoView({behavior:"smooth"});
+}
+function closeGame(){document.getElementById("game").style.display="none";document.getElementById("playArea").innerHTML="";}
+render();
+</script>
+</body>
+</html>
